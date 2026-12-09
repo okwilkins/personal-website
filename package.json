@@ -15,7 +15,7 @@
         "test": "playwright test"
     },
     "dependencies": {
-        "@fontsource-variable/geist": "5.3.0",
+        "@fontsource-variable/geist": "5.3.1",
         "@fontsource-variable/geist-mono": "5.3.1",
         "@prometheus-io/client": "0.16.1",
         "@radix-ui/react-slot": "1.5.3",
