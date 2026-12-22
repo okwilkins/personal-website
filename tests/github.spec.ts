@@ -77,10 +77,11 @@ test("projects keep curated priorities, deduplicate pins, and use live GitHub me
   expect(result[0]).toEqual({
     name: "h8s",
     href: "https://github.com/okwilkins/h8s",
-    description: "Live: h8s",
+    description: projects[0].description,
     tags: ["cuda", "inference", "gpu", "fourth-topic"],
     stars: 42,
   });
+  expect(result[3].description).toBe("Live: new.repo");
   expect(result[3].href).toBe("https://github.com/another-owner/new.repo");
   expect(calls).toHaveLength(6);
 });
@@ -134,8 +135,8 @@ test("profile failure or changed markup falls back to the three featured project
     expect(result.map((project) => project.name)).toEqual([
       "h8s", ".dotfiles", "inferlace",
     ]);
-    expect(result.every((project) =>
-      project.description === "" && project.tags.length === 0 && project.stars === 0,
+    expect(result.every((project, index) =>
+      project.description === projects[index].description && project.tags.length === 0 && project.stars === 0,
     )).toBe(true);
   }
 });

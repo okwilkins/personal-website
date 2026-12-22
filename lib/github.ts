@@ -97,7 +97,8 @@ export async function githubProjects(): Promise<GitHubProject[]> {
         return {
           ...fallback,
           description:
-            typeof data.description === "string" ? data.description : "",
+            curated?.description ||
+            (typeof data.description === "string" ? data.description : ""),
           tags: Array.isArray(data.topics)
             ? data.topics.filter(
                 (topic: unknown): topic is string => typeof topic === "string",
