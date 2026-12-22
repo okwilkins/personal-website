@@ -156,6 +156,11 @@ export const projects = [
   },
 ] as const;
 
+export const projectDescriptions: Record<string, string> = {
+  "okwilkins/personal-website":
+    "This site — Next.js App Router, live GitHub pins, homelab routes, and a WebGL ASCII field.",
+};
+
 // Short descriptions based on each project's README.
 export const serviceDetails: Record<string, { name: string; description: string; featured?: boolean; access: "public" | "auth" }> = {
   authelia: {

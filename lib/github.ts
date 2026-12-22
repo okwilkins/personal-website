@@ -1,4 +1,4 @@
-import { projects, site } from "@/data/site";
+import { projectDescriptions, projects, site } from "@/data/site";
 import { logger } from "@/lib/logger";
 
 export type GitHubProject = {
@@ -68,10 +68,12 @@ export async function githubProjects(): Promise<GitHubProject[]> {
       const curated = projects.find(
         (project) => project.href.toLowerCase() === href.toLowerCase(),
       );
+      const curatedDescription =
+        curated?.description ?? projectDescriptions[repository.toLowerCase()];
       const fallback: GitHubProject = {
         name: repository.split("/")[1],
         href,
-        description: curated?.description ?? "",
+        description: curatedDescription ?? "",
         tags: [],
         stars: null,
       };
@@ -97,7 +99,7 @@ export async function githubProjects(): Promise<GitHubProject[]> {
         return {
           ...fallback,
           description:
-            curated?.description ||
+            curatedDescription ||
             (typeof data.description === "string" ? data.description : ""),
           tags: Array.isArray(data.topics)
             ? data.topics.filter(
