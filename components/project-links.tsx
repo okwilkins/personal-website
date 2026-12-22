@@ -1,30 +1,50 @@
 import { ArrowUpRight, Star } from "lucide-react";
-import { Badge } from "@/components/ui/badge";
 import { ResourceLink } from "@/components/resource-link";
 import type { GitHubProject } from "@/lib/github";
 
-export function ProjectLinks({ projects, preview = false }: {
+export function ProjectLinks({ projects, preview = false, headingLevel = "h3" }: {
   projects: GitHubProject[];
   preview?: boolean;
+  headingLevel?: "h2" | "h3";
 }) {
+  const Heading = headingLevel;
   return (
-    <div className={`resource-list${preview ? " section-preview" : ""}`}>
-      <ul>
+    <div className={preview ? "resource-list resource-grid mt-2" : "resource-list"}>
+      <ul className={preview ? "grid gap-y-1 sm:grid-cols-2 sm:gap-x-4 sm:gap-y-2" : undefined}>
         {(preview ? projects.slice(0, 3) : projects).map((project, index) => {
-          const faded = preview && index === 2;
+          const isFeatured = preview && index === 0;
+          const tags = project.tags
+            .filter((tag) => tag.toLowerCase() !== project.name.toLowerCase())
+            .slice(0, 4);
           return (
             <li
               key={project.href}
-              className={`py-2 ${faded ? "preview-peek overflow-hidden" : ""}`}
+              className={
+                isFeatured
+                  ? "min-w-0 py-2.5 pb-3 after:pointer-events-none after:absolute after:inset-x-[var(--resource-padding)] after:bottom-0 after:border-t after:border-[#1c1c1c] sm:col-span-2"
+                  : "min-w-0 py-2.5"
+              }
             >
               <ResourceLink href={project.href}>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-3">
-                    <h3 className="min-w-0 break-words font-mono text-[15px] font-semibold tracking-tight transition-colors group-hover:text-white group-active:text-white">
-                      {project.name}
-                    </h3>
-                    {project.stars !== null && (
-                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
+                    <div className="flex min-w-0 items-center gap-1.5">
+                      <Heading
+                        className={
+                          isFeatured || headingLevel === "h2"
+                            ? "min-w-0 break-words font-mono text-base font-semibold tracking-tight transition-colors group-hover:text-white group-active:text-white sm:text-[17px]"
+                            : "min-w-0 break-words font-mono text-[15px] font-semibold tracking-tight transition-colors group-hover:text-white group-active:text-white"
+                        }
+                      >
+                        {project.name}
+                      </Heading>
+                      <ArrowUpRight
+                        aria-hidden="true"
+                        className="size-3.5 shrink-0 text-muted-foreground/70 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                      />
+                    </div>
+                    {project.stars !== null && project.stars > 0 && (
+                      <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-mono text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
                         <Star aria-hidden="true" className="size-3" />
                         {project.stars.toLocaleString("en-GB")}
                         <span className="sr-only"> GitHub stars</span>
@@ -32,21 +52,21 @@ export function ProjectLinks({ projects, preview = false }: {
                     )}
                   </div>
                   {project.description && (
-                    <p className="mt-2 max-w-[36rem] text-sm leading-[1.75] text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
+                    <p className="mt-2 max-w-[36rem] break-words text-sm leading-[1.75] text-pretty text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
                       {project.description}
                     </p>
                   )}
-                  {project.tags.length > 0 && (
-                    <div className="mt-2 flex flex-wrap gap-1.5">
-                      {project.tags.map((tag) => (
-                        <Badge key={tag} variant="outline" className="rounded-sm border-border px-1.5 py-0.5 font-mono text-[11px] font-normal text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
-                          {tag}
-                        </Badge>
+                  {tags.length > 0 && (
+                    <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground/85 transition-colors group-hover:text-muted-foreground">
+                      {tags.map((tag, index) => (
+                        <span key={tag} className="inline-flex items-center gap-2">
+                          {index > 0 && <span aria-hidden="true" className="text-muted-foreground/60">·</span>}
+                          <span>{tag}</span>
+                        </span>
                       ))}
-                    </div>
+                    </p>
                   )}
                 </div>
-                <ArrowUpRight aria-hidden="true" className="mt-0.5 size-3.5 shrink-0 text-muted-foreground transition-colors group-hover:text-white group-active:text-white" />
               </ResourceLink>
             </li>
           );

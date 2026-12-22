@@ -58,7 +58,7 @@ export function ResourceLink({ href, children }: { href: string; children: React
       target="_blank"
       rel="noopener noreferrer"
       draggable={false}
-      className="resource-link group"
+      className="resource-link group h-full hover:bg-white/[0.05] focus-visible:bg-white/[0.05]"
       onPointerDown={press}
       onClick={(event) => {
         const selection = window.getSelection();
@@ -69,6 +69,7 @@ export function ResourceLink({ href, children }: { href: string; children: React
     >
       <span ref={glow} aria-hidden="true" className="resource-press" />
       {children}
+      <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
 }
