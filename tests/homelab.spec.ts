@@ -40,3 +40,23 @@ spec:
   hostnames: [new.okwilkins.dev]
 `)).toEqual([{ id: "new-service", href: "https://new.okwilkins.dev/" }]);
 });
+
+test("POST-only webhook routes are excluded from public services", () => {
+  expect(publicRoutes(`
+kind: HTTPRoute
+metadata:
+  name: argo-events
+  namespace: argo-events
+spec:
+  parentRefs:
+    - name: cloudflare-gateway
+      namespace: cloudflare
+  hostnames: [events.okwilkins.dev]
+  rules:
+    - matches:
+        - path:
+            type: Exact
+            value: /github
+          method: POST
+`)).toEqual([]);
+});

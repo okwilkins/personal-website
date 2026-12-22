@@ -10,7 +10,19 @@ const options = {
 };
 
 type Route = { id: string; href: string };
-export type PublicService = Route & { name: string; description?: string };
+export type PublicService = Route & {
+  name: string;
+  description?: string;
+  access: "public" | "auth";
+};
+
+function formatServiceName(id: string) {
+  return id
+    .split("-")
+    .filter(Boolean)
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join(" ");
+}
 
 export function publicRoutes(source: string): Route[] {
   return parseAllDocuments(source).flatMap((document) => {
@@ -23,6 +35,17 @@ export function publicRoutes(source: string): Route[] {
         (parent: { name?: string; namespace?: string }) =>
           parent.name === "cloudflare-gateway" &&
           (parent.namespace ?? route.metadata.namespace) === "cloudflare",
+      )
+    ) return [];
+
+    const rules = Array.isArray(route.spec?.rules) ? route.spec.rules : [];
+    if (
+      rules.length > 0 &&
+      rules.every(
+        (rule: { matches?: { method?: string }[] }) =>
+          Array.isArray(rule?.matches) &&
+          rule.matches.length > 0 &&
+          rule.matches.every((match) => typeof match?.method === "string" && match.method !== "GET"),
       )
     ) return [];
 
@@ -65,12 +88,15 @@ export async function publicServices(): Promise<PublicService[]> {
         }),
     );
     return [...new Map(routes.flat().map((route) => [route.href, route])).values()]
+      .filter((route) => route.id !== "personal-website" && route.id !== "argo-events")
       .map((route) => ({
         ...route,
-        name: serviceDetails[route.id]?.name ?? route.id.replaceAll("-", " "),
+        name: serviceDetails[route.id]?.name ?? formatServiceName(route.id),
         description: serviceDetails[route.id]?.description,
+        access: serviceDetails[route.id]?.access ?? "public",
       }))
       .sort((a, b) =>
+        Number(a.access === "auth") - Number(b.access === "auth") ||
         Number(!!serviceDetails[b.id]?.featured) - Number(!!serviceDetails[a.id]?.featured) ||
         a.name.localeCompare(b.name, "en-GB"),
       );

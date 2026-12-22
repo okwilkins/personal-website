@@ -37,12 +37,12 @@ export const experience = [
   {
     title: "Senior AI Engineer",
     company: "Likezero",
-    period: "Sept 2024 – Present",
+    period: "Sep 2024 – Present",
     description:
       "Own and architect Likezero's AWS Kubernetes LLM inference platform, built from the ground up. Cut LLM cold-starts by 80%, raised KV cache hit rates and 2-4x increased tokens decode throughput.",
     highlights: [
       "Own and architect Likezero's AWS Kubernetes LLM inference platform, built from the ground up. vLLM and NVIDIA Dynamo, prefill/decode disaggregation, KV-cache-aware routing, speculative decoding and GPU node autoscaling with Karpenter and KEDA.",
-      "Cut LLM cold-starts by 80%, raised KV cache hit rates and 2-4x increased tokens decode throughput. Served Llama 3.3, Qwen 3.6/3.8, Deepseek v4 and embedding models on RTX 6000 Blackwells and H100s and H200s.",
+      "Cut LLM cold-starts by 80%, raised KV cache hit rates and 2-4x increased tokens decode throughput. Served Llama 3.3, Qwen 3.6/3.8, DeepSeek v4 and embedding models on RTX 6000 Blackwells, H100s and H200s.",
       "Platform is declarative GitOps (ArgoCD, Terraform) with cluster networking (Cilium), TLS (cert-manager), observability (Loki, Prometheus and Grafana) and company-wide services.",
       "Built a high-concurrency asynchronous Python server bridging RabbitMQ and HTTP. This underpins Likezero's decoupled autoscaling infrastructure by enabling RabbitMQ/KEDA-driven scaling. This has delivered hundreds of millions of LLM and internal service requests.",
     ],
@@ -50,7 +50,7 @@ export const experience = [
   {
     title: "Senior AI Engineer",
     company: "Applied Data Science Partners",
-    period: "Aug 2023 – Sept 2024",
+    period: "Aug 2023 – Sep 2024",
     description:
       "Three projects delivered with LLMs in defence and education. Led a gen AI and software engineering project that uses decoder transformers for novel use cases in cyber defence.",
     highlights: [
@@ -62,7 +62,7 @@ export const experience = [
   {
     title: "AI & Data Engineer Consultant",
     company: "Liveminds and Maeving",
-    period: "Jul 2023 – Sept 2024",
+    period: "Jul 2023 – Sep 2024",
     description:
       "At Liveminds, I developed and productionised a text summarisation product with a multi-step RAG process using GPT and Claude. At Maeving, I created a full ETL and analytics pipeline with Azure, Postgres, and PowerBI.",
     highlights: [
@@ -85,11 +85,11 @@ export const experience = [
   {
     title: "Junior Data Scientist",
     company: "Faceit",
-    period: "Sept 2020 – June 2021",
+    period: "Sep 2020 – Jun 2021",
     description:
       "I worked on player skill modelling, toxicity detection, and analytics for a platform used by millions of players.",
     highlights: [
-      "By analysing the matches of over 2 million players, I created predictive models to determine player's skill to solve the platform's 'smurf' problem.",
+      "By analysing the matches of over 2 million players, I created predictive models to determine players' skill to solve the platform's 'smurf' problem.",
       "I improved a model that detects toxicity in millions of monthly chat messages. My work improved the platform experience for millions of users.",
       "I provided insight into all business areas by creating dashboards and datamarts within Looker and BigQuery.",
     ],
@@ -122,16 +122,16 @@ export const skills = [
 export const education = {
   institution: "Keele University",
   degree: "BSc (Hons) Physics and Mathematics",
-  period: "Sept 2016 – July 2019",
+  period: "Sep 2016 – Jul 2019",
 };
 
 export const talk = {
   title: "Building Inference Architecture with EKS",
   event: "AWS",
-  date: "25th September 2025",
+  date: "25 Sep 2025",
   subtitle: "Accelerating GPU workloads on AWS: from GenAI to HPC",
   description:
-    "Talk at AWS on how to deploy LLMs for contract intelligence application on AWS, highlighting real-world architecture decisions, the journey to building a scalable, cost-efficient inference platform with Amazon EKS and GPU instances on AWS.",
+    "Talk at AWS on how to deploy LLMs for a contract intelligence application on AWS, highlighting real-world architecture decisions, the journey to building a scalable, cost-efficient inference platform with Amazon EKS and GPU instances on AWS.",
   href: "https://aws-experience.com/emea/smb/e/43063/accelerating-gpu-workloads-on-aws-from-genai-to-hpc",
 };
 
@@ -157,39 +157,62 @@ export const projects = [
 ] as const;
 
 // Short descriptions based on each project's README.
-export const serviceDetails: Record<string, { name: string; description: string; featured?: boolean }> = {
+export const serviceDetails: Record<string, { name: string; description: string; featured?: boolean; access: "public" | "auth" }> = {
   authelia: {
     name: "Authelia",
     description: "Single sign-on with multi-factor authentication.",
+    access: "auth",
+  },
+  bookorbit: {
+    name: "BookOrbit",
+    description: "Self-hosted library and reading platform.",
+    access: "public",
   },
   "chhoto-url": {
     name: "Chhoto-URL",
-    description: "A self-hosted URL shortener with a web interface and API.",
+    description: "Self-hosted URL shortener with a web interface and API.",
+    access: "auth",
   },
   excalidraw: {
     name: "Excalidraw",
     description: "Collaborative, end-to-end encrypted whiteboarding.",
     featured: true,
+    access: "public",
+  },
+  forgejo: {
+    name: "Forgejo",
+    description: "Self-hosted Git hosting.",
+    access: "public",
   },
   grafana: {
     name: "Grafana",
     description: "Dashboards and observability, managed declaratively.",
+    access: "auth",
   },
   harbor: {
     name: "Harbor",
     description: "A container registry with image signing and vulnerability scanning.",
+    access: "auth",
   },
   mazanoke: {
     name: "Mazanoke",
     description: "Image optimisation in the browser.",
+    access: "public",
   },
   "personal-website": {
     name: "Personal Website",
     description: "My experience, projects and homelab services.",
+    access: "public",
   },
   searxng: {
     name: "SearXNG",
     description: "Private metasearch without tracking or profiling.",
     featured: true,
+    access: "public",
+  },
+  "wizard-duels": {
+    name: "Wizard Duels",
+    description: "Multiplayer browser and native game.",
+    access: "public",
   },
 };
