@@ -11,6 +11,8 @@ export const metadata: Metadata = {
 export default async function Services() {
   const services = await publicServices();
   const openServices = services.filter((service) => service.access === "public");
+  const featuredOpen = openServices.filter((service) => service.featured);
+  const otherOpen = openServices.filter((service) => !service.featured);
   const authServices = services.filter((service) => service.access === "auth");
   return (
     <>
@@ -28,7 +30,18 @@ export default async function Services() {
                 <div className="section-title mb-0">
                   <h2>Open tools</h2>
                 </div>
-                <ServiceLinks services={openServices} />
+                {featuredOpen.length > 0 ? (
+                  <>
+                    <ServiceLinks services={featuredOpen} featured />
+                    {otherOpen.length > 0 && (
+                      <div className="mt-2 border-t border-[#1c1c1c] pt-2">
+                        <ServiceLinks services={otherOpen} />
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <ServiceLinks services={openServices} />
+                )}
               </div>
             )}
             {authServices.length > 0 && (

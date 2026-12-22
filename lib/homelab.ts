@@ -14,6 +14,7 @@ export type PublicService = Route & {
   name: string;
   description?: string;
   access: "public" | "auth";
+  featured?: boolean;
 };
 
 function formatServiceName(id: string) {
@@ -94,6 +95,7 @@ export async function publicServices(): Promise<PublicService[]> {
         name: serviceDetails[route.id]?.name ?? formatServiceName(route.id),
         description: serviceDetails[route.id]?.description,
         access: serviceDetails[route.id]?.access ?? "public",
+        featured: Boolean(serviceDetails[route.id]?.featured),
       }))
       .sort((a, b) =>
         Number(a.access === "auth") - Number(b.access === "auth") ||

@@ -1,11 +1,12 @@
-import { ArrowUpRight, KeyRound, Lock } from "lucide-react";
+import { KeyRound, Lock } from "lucide-react";
 import { ResourceLink } from "@/components/resource-link";
 import type { PublicService } from "@/lib/homelab";
 
-export function ServiceLinks({ services, preview = false, headingLevel = "h3" }: {
+export function ServiceLinks({ services, preview = false, headingLevel = "h3", featured = false }: {
   services: PublicService[];
   preview?: boolean;
   headingLevel?: "h2" | "h3";
+  featured?: boolean;
 }) {
   const Heading = headingLevel;
   return (
@@ -16,17 +17,11 @@ export function ServiceLinks({ services, preview = false, headingLevel = "h3" }:
             <ResourceLink href={service.href}>
               <div className="flex h-full min-w-0 flex-1 flex-col">
                 <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                  <div className="flex min-w-0 items-center gap-1.5">
-                    <Heading
-                      className={`min-w-0 break-words font-mono text-[15px] font-semibold tracking-tight transition-colors group-hover:text-white group-active:text-white ${service.access === "auth" ? "text-foreground/85" : ""}`}
-                    >
-                      {service.name}
-                    </Heading>
-                    <ArrowUpRight
-                      aria-hidden="true"
-                      className="size-3.5 shrink-0 text-muted-foreground/70 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
-                    />
-                  </div>
+                  <Heading
+                    className={`min-w-0 break-words font-mono font-semibold tracking-tight transition-colors group-hover:text-white group-active:text-white ${featured ? "text-base sm:text-[17px]" : "text-[15px]"} ${service.access === "auth" ? "text-foreground/85" : ""}`}
+                  >
+                    {service.name}
+                  </Heading>
                   {service.access === "auth" && (
                     <span className="inline-flex items-center gap-1 font-mono text-xs font-normal text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">
                       {service.name.toLowerCase() === "authelia" ? (
