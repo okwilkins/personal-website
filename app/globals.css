@@ -27,7 +27,7 @@
   color-scheme: dark;
   --background: #0b0b0b;
   --foreground: #e8e8e8;
-  --primary: #e8e8e8;
+  --primary: #7db8f0;
   --primary-foreground: #0b0b0b;
   --secondary: #191919;
   --muted-foreground: #a3a3a3;
@@ -35,8 +35,8 @@
   --page-gap: 1rem;
   --surface-padding: 1rem;
   --resource-padding: var(--surface-padding);
-  --viewport-fade-height: clamp(3rem, 8vh, 6rem);
-  --viewport-top-fade-height: clamp(5rem, 11vh, 7.5rem);
+  --viewport-fade-height: clamp(1.5rem, 3vh, 2.25rem);
+  --viewport-top-fade-height: clamp(1.75rem, 3.2vh, 2.25rem);
   --page-travel: min(100%, 49.5rem);
   --page-inset: 0.5rem;
 }
@@ -48,7 +48,7 @@
   html {
     scroll-behavior: smooth;
     scroll-padding-block: calc(var(--viewport-fade-height) + 1rem);
-    scroll-padding-top: calc(var(--viewport-top-fade-height) + 1rem);
+    scroll-padding-top: calc(var(--menu-bottom, 5.5rem) + var(--viewport-top-fade-height) + 1rem);
   }
   body {
     margin: 0;
@@ -58,9 +58,14 @@
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
+  h1,
+  h2 {
+    font-synthesis: none;
+    text-wrap: balance;
+  }
   ::selection {
-    background: #d4d4d4;
-    color: #171717;
+    background: var(--primary);
+    color: var(--primary-foreground);
   }
   a,
   button {
@@ -69,7 +74,12 @@
   a:focus-visible,
   button:focus-visible {
     outline: 2px solid var(--primary);
-    outline-offset: 5px;
+    outline-offset: 3px;
+    transition-property: color, background-color, border-color, text-decoration-color, fill, stroke;
+  }
+  #site-header a:focus-visible,
+  #site-header button:focus-visible {
+    outline-offset: -2px;
   }
 }
 
@@ -107,15 +117,12 @@
     top: var(--menu-bottom, 0px);
     translate: 0 -1px;
     height: var(--viewport-top-fade-height);
-    background: var(--background);
-    -webkit-backdrop-filter: blur(5px);
-    backdrop-filter: blur(5px);
+    background: rgb(11 11 11 / 92%);
     opacity: var(--top-fade, 0);
     mask-image: linear-gradient(
-      #000 6%,
-      rgb(0 0 0 / 80%) 25%,
-      rgb(0 0 0 / 35%) 60%,
-      transparent
+      #000 0%,
+      rgb(0 0 0 / 55%) 45%,
+      transparent 100%
     );
   }
   .viewport-glass::after {
@@ -137,8 +144,8 @@
     inset: 0;
     z-index: -1;
     background: rgb(11 11 11 / var(--surface-opacity));
-    -webkit-backdrop-filter: blur(1px);
-    backdrop-filter: blur(1px);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
     pointer-events: none;
   }
   #site-header {
@@ -154,8 +161,8 @@
     top: -100vh;
   }
   .section {
-    padding: 2rem;
-    scroll-margin-top: 5.5rem;
+    padding: 1.75rem 2rem;
+    scroll-margin-top: 6rem;
     position: relative;
   }
   .resource-list > ul > li {
@@ -164,7 +171,7 @@
   }
   .section::before,
   .guide::before,
-  .resource-list > ul > li:not(:last-child)::before {
+  .resource-list:not(.resource-grid) > ul > li:not(:last-child)::before {
     content: "";
     position: absolute;
     inset-inline: var(--divider-inset);
@@ -172,6 +179,10 @@
     height: 0;
     border-top: 1px solid var(--border);
     pointer-events: none;
+  }
+  .resource-list:not(.resource-grid) > ul > li:not(:last-child)::before {
+    border-top-color: #1c1c1c;
+    bottom: 0;
   }
   .section::before,
   .guide::before {
@@ -183,9 +194,6 @@
     height: auto;
     border-bottom: 1px solid var(--border);
   }
-  .resource-list > ul > li:not(:last-child)::before {
-    bottom: 0;
-  }
   .section-title {
     display: flex;
     align-items: center;
@@ -193,9 +201,9 @@
     margin-bottom: 1.25rem;
   }
   .section-title h2 {
-    font-size: 1.125rem;
-    font-weight: 550;
-    letter-spacing: -0.03em;
+    font-size: 1.25rem;
+    font-weight: 600;
+    letter-spacing: -0.025em;
   }
   .resource-list {
     margin-inline: calc(-1 * var(--resource-padding));
@@ -231,17 +239,6 @@
   }
   .resource-link:focus-visible {
     outline-offset: -2px;
-  }
-  .section-preview:not(.resource-list),
-  .resource-list.section-preview .preview-peek {
-    mask-image: linear-gradient(
-      #000 calc(100% - 3rem),
-      transparent calc(100% - 1rem)
-    );
-  }
-  .preview-peek {
-    height: 4rem;
-    opacity: 0.5;
   }
   .text-link {
     color: var(--muted-foreground);
@@ -302,6 +299,13 @@
 }
 
 @media (width < 640px) {
+  :root {
+    --page-inset: 8px;
+    --surface-padding: 16px;
+  }
+  .site-card {
+    --surface-opacity: 95%;
+  }
   .shell,
   .viewport-glass {
     width: calc(100% - var(--page-inset) * 2);

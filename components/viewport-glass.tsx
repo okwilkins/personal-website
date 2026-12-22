@@ -10,9 +10,11 @@ export function updateViewportGlass(element = document.querySelector<HTMLElement
   const viewportBottom = (viewport?.offsetTop ?? 0) + (viewport?.height ?? innerHeight);
   const remaining = root.scrollHeight - scrollY - viewportBottom;
   const menu = document.getElementById("site-header")?.getBoundingClientRect();
+  const menuBottom = `${Math.max(0, menu?.bottom ?? 0)}px`;
   const opacity = (distance: number) => String(distance <= 1 ? 0 : Math.min(1, distance / 64));
   element.style.setProperty("--viewport-bottom", `${viewportBottom}px`);
-  element.style.setProperty("--menu-bottom", `${Math.max(0, menu?.bottom ?? 0)}px`);
+  element.style.setProperty("--menu-bottom", menuBottom);
+  root.style.setProperty("--menu-bottom", menuBottom);
   element.style.setProperty("--top-fade", opacity(scrollY));
   element.style.setProperty("--bottom-fade", opacity(remaining));
 }

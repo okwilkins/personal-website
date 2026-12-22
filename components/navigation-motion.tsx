@@ -227,7 +227,7 @@ export function NavigationMotion({ children }: { children: ReactNode }) {
         role="status"
         aria-live="polite"
         aria-atomic="true"
-        className={`pointer-events-none fixed right-4 bottom-[calc(1rem_+_env(safe-area-inset-bottom))] z-50 rounded-md border bg-background/95 px-3 py-2 font-mono text-xs text-muted-foreground backdrop-blur-sm ${isPending && loading ? "" : "sr-only"}`}
+        className={`pointer-events-none fixed bottom-[calc(1rem_+_env(safe-area-inset-bottom))] left-1/2 z-50 -translate-x-1/2 rounded-md border bg-background/95 px-3 py-2 font-mono text-xs text-muted-foreground backdrop-blur-sm ${isPending && loading ? "" : "sr-only"}`}
       >
         {isPending && loading ? "Loading…" : ""}
       </div>
