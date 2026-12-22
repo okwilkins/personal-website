@@ -15,7 +15,7 @@ export default async function Home() {
   return (
     <>
       <section
-        className="surface px-6 py-5 sm:px-8 sm:py-6"
+        className="surface px-6 py-5 sm:px-8 sm:py-7"
         aria-labelledby="profile-heading"
       >
         <h1
@@ -29,7 +29,7 @@ export default async function Home() {
           <span aria-hidden="true" className="hidden text-muted-foreground/50 sm:inline">·</span>
           <span className="text-muted-foreground">{site.location}</span>
         </p>
-        <p className="mt-4 max-w-[34rem] text-[15px] leading-[1.7] text-pretty text-muted-foreground sm:text-base">
+        <p className="mt-5 max-w-[34rem] text-[15px] leading-[1.7] text-pretty text-muted-foreground sm:text-base">
           {[site.intro, site.tagline, ...site.interests].join(" ")}
         </p>
       </section>
@@ -47,11 +47,11 @@ export default async function Home() {
             {recentExperience.map((item, index) => (
               <li
                 key={item.company}
-                className="relative py-3.5 pl-6 not-last:before:pointer-events-none not-last:before:absolute not-last:before:top-[24px] not-last:before:-bottom-[24px] not-last:before:-left-[0.5px] not-last:before:w-px not-last:before:bg-foreground/15"
+                className="relative py-4 pl-6 not-last:before:pointer-events-none not-last:before:absolute not-last:before:top-[26px] not-last:before:-bottom-[26px] not-last:before:-left-[0.5px] not-last:before:w-px not-last:before:bg-foreground/15"
               >
                 <span
                   aria-hidden="true"
-                  className={`absolute top-5 -left-[4.5px] size-2 rounded-full ring-4 ring-background ${index === 0 ? "bg-primary" : "bg-muted-foreground/50"}`}
+                  className={`absolute top-5.5 -left-[4.5px] size-2 rounded-full ring-4 ring-background ${index === 0 ? "bg-primary" : "bg-muted-foreground/50"}`}
                 />
                 <div className="flex flex-col items-start gap-y-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-x-4">
                   <h3 className="text-base font-semibold tracking-tight sm:text-[17px]">
@@ -73,7 +73,7 @@ export default async function Home() {
         </div>
         <Link
           href="/experience/"
-          className="mt-2 inline-flex min-h-11 items-center text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
+          className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-foreground underline decoration-foreground/30 underline-offset-4 transition-colors hover:text-primary hover:decoration-primary"
         >
           Full experience
         </Link>
