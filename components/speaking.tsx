@@ -17,7 +17,7 @@ export function Speaking() {
               </h3>
               <ArrowUpRight
                 aria-hidden="true"
-                className="size-3.5 shrink-0 text-muted-foreground/70 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                className="size-3.5 shrink-0 text-primary opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"
               />
             </div>
             <p className="mt-1.5 font-mono text-xs tabular-nums text-muted-foreground transition-colors group-hover:text-foreground group-active:text-foreground">

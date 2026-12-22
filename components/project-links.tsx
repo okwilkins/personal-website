@@ -40,7 +40,7 @@ export function ProjectLinks({ projects, preview = false, headingLevel = "h3" }:
                       </Heading>
                       <ArrowUpRight
                         aria-hidden="true"
-                        className="size-3.5 shrink-0 text-muted-foreground/70 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+                        className="size-3.5 shrink-0 text-primary opacity-0 transition-all group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100 group-focus-visible:opacity-100 group-active:opacity-100"
                       />
                     </div>
                     {project.stars !== null && project.stars > 0 && (
@@ -57,12 +57,9 @@ export function ProjectLinks({ projects, preview = false, headingLevel = "h3" }:
                     </p>
                   )}
                   {tags.length > 0 && (
-                    <p className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs text-muted-foreground/85 transition-colors group-hover:text-muted-foreground">
-                      {tags.map((tag, index) => (
-                        <span key={tag} className="inline-flex items-center gap-2">
-                          {index > 0 && <span aria-hidden="true" className="text-muted-foreground/60">·</span>}
-                          <span>{tag}</span>
-                        </span>
+                    <p className="mt-2.5 flex flex-wrap items-center gap-x-3.5 gap-y-1 font-mono text-xs text-muted-foreground/85 transition-colors group-hover:text-muted-foreground">
+                      {tags.map((tag) => (
+                        <span key={tag}>{tag}</span>
                       ))}
                     </p>
                   )}
