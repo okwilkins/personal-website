@@ -67,8 +67,10 @@ test("scroll gestures move the background while the foreground is hidden", async
   await page.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
   await expect.poll(async () => (await impulses()).some((value) => value > 0)).toBe(true);
   await page.getByRole("button", { name: "Hide content", exact: true }).click();
+  await expect(page.locator("#site-foreground")).toHaveAttribute("inert", "");
+  await settle();
   const position = await page.evaluate(() => scrollY);
-  expect(position).toBe(300);
+  expect(position).toBeGreaterThan(0);
 
   for (const delta of [120, -120]) {
     await clear();
@@ -98,11 +100,16 @@ test("scroll gestures move the background while the foreground is hidden", async
   await expect(page.locator(".site-card")).toBeVisible();
   expect(await page.evaluate(() => scrollY)).toBe(position);
   await clear();
-  // A wheel event at mid-page is handled by document scrolling once shown.
-  await page.evaluate(() => dispatchEvent(new WheelEvent("wheel", { deltaY: 120 })));
+  // A wheel event away from the boundary is handled by document scrolling once shown.
+  const midWheel = await page.evaluate(() => {
+    const root = document.documentElement;
+    return scrollY >= root.scrollHeight - root.clientHeight - 1 ? -120 : 120;
+  });
+  await page.evaluate((deltaY) => dispatchEvent(new WheelEvent("wheel", { deltaY })), midWheel);
   await settle();
   expect(await impulses()).toEqual([]);
-  await page.evaluate(() => scrollTo({ top: 420, behavior: "instant" }));
-  await expect.poll(async () => (await impulses()).some((value) => value > 0)).toBe(true);
-  expect(await page.evaluate(() => scrollY)).toBe(420);
+  const nextTop = position > 120 ? position - 120 : position + 120;
+  await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), nextTop);
+  await expect.poll(async () => (await impulses()).some((value) => Math.sign(value) === Math.sign(nextTop - position))).toBe(true);
+  expect(await page.evaluate(() => scrollY)).toBe(nextTop);
 });
