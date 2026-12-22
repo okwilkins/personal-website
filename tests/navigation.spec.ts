@@ -41,7 +41,7 @@ test("slow experience navigation releases the page and preserves history scrolli
 
     // Rendering and real controls must work before the response arrives.
     await page.evaluate(() => new Promise<void>((resolve) => requestAnimationFrame(() => resolve())));
-    await page.getByRole("button", { name: "Copy email" }).click();
+    await page.locator("#site-header").getByRole("button", { name: "Copy okwilkins@gmail.com" }).click();
     await expect(page.getByRole("status").filter({ hasText: "Copied" })).toBeVisible();
     await expect(status).toBeVisible();
     expect(starts).toBe(0);
@@ -101,8 +101,8 @@ test("another link can supersede a slow navigation without stale cleanup", async
     await responded.promise;
     await expect(status).not.toBeVisible();
     await expect(page.locator("html")).not.toHaveAttribute("data-page-transition");
-    await page.getByRole("link", { name: "Back home" }).click();
-    await expect(page).toHaveURL(/\/#projects$/);
+    await page.getByRole("link", { name: "Oli Wilkins — home" }).click();
+    await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("#projects-heading")).toBeVisible();
     await page.evaluate(() => document.activeViewTransition?.finished);
     await expect(status).not.toBeVisible();

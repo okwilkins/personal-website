@@ -4,6 +4,7 @@ const resources = [
   {
     name: "project",
     previewName: "inferlace",
+    previewIndex: 2,
     pages: [
       { path: "/", section: "#projects" },
       { path: "/projects/", section: '[aria-label="GitHub projects"]' },
@@ -11,10 +12,11 @@ const resources = [
   },
   {
     name: "service",
-    previewName: "Authelia",
+    previewName: "SearXNG",
+    previewIndex: 1,
     pages: [
       { path: "/", section: "#services" },
-      { path: "/services/", section: '[aria-label="Public services"]' },
+      { path: "/services/", section: '[aria-label="Homelab services"]' },
     ],
   },
 ];
@@ -43,9 +45,9 @@ for (const resource of resources) {
     }
   });
 
-  test(`faded ${resource.name} preview remains clickable`, async ({ page, context, isMobile }) => {
+  test(`last ${resource.name} preview remains clickable`, async ({ page, context, isMobile }) => {
     await page.goto("/");
-    const row = page.locator(resource.pages[0].section).getByRole("listitem").nth(2);
+    const row = page.locator(resource.pages[0].section).getByRole("listitem").nth(resource.previewIndex);
     const heading = row.getByRole("heading");
     await expect(heading).toHaveText(resource.previewName);
     const href = await row.getByRole("link").getAttribute("href");

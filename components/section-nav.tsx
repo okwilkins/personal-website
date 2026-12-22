@@ -1,62 +1,53 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 
 const sections = [
-  { id: "experience", label: "Experience" },
-  { id: "projects", label: "Projects" },
-  { id: "services", label: "Services" },
-];
+  { id: "experience", href: "/experience/", label: "Experience" },
+  { id: "projects", href: "/projects/", label: "Projects" },
+  { id: "services", href: "/services/", label: "Services" },
+] as const;
 
-export function SectionNav() {
-  const [active, setActive] = useState("");
-
-  useEffect(() => {
-    const targets = sections
-      .map(({ id }) => document.getElementById(id))
-      .filter((section) => section !== null);
-    let frame = 0;
-
-    function update() {
-      frame = 0;
-      const line = (document.getElementById("site-header")?.offsetHeight ?? 0) + Math.min(innerHeight / 3, 160);
-      let current = "";
-      for (const target of targets) {
-        if (target.getBoundingClientRect().top <= line) current = target.id;
-      }
-      const root = document.documentElement;
-      if (scrollY > 0 && scrollY + root.clientHeight >= root.scrollHeight - 1) {
-        current = targets.at(-1)?.id ?? current;
-      }
-      setActive(current);
-    }
-
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(update);
-    }
-
-    schedule();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-    };
-  }, []);
+export function HomeLink() {
+  const pathname = usePathname();
+  const isHome = pathname === "/";
 
   return (
-    <nav aria-label="On this page" className="order-3 flex w-full gap-5 sm:order-2 sm:w-auto sm:gap-6">
-      {sections.map(({ id, label }) => (
-        <a
-          key={id}
-          href={`#${id}`}
-          aria-current={active === id ? "location" : undefined}
-          className={`inline-flex min-h-11 items-center font-mono text-[11px] transition-colors hover:text-white ${active === id ? "font-bold text-white" : "font-normal text-muted-foreground"}`}
-        >
-          {label}
-        </a>
-      ))}
+    <Link
+      href="/"
+      aria-label="Oli Wilkins — home"
+      aria-current={isHome ? "page" : undefined}
+      className={`relative order-1 -mx-2 inline-flex min-h-[44px] min-w-[44px] items-center px-2 ${isHome ? "after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-primary" : ""}`}
+    >
+      <span
+        aria-hidden="true"
+        className="font-mono text-lg font-semibold tracking-[-0.06em] text-foreground"
+      >
+        ow<span className="text-primary">_</span>
+      </span>
+    </Link>
+  );
+}
+
+export function SectionNav() {
+  const pathname = usePathname();
+
+  return (
+    <nav aria-label="Primary" className="order-3 flex w-full flex-wrap gap-x-5 gap-y-0 border-t border-border/50 sm:order-2 sm:w-auto sm:gap-6 sm:border-t-0">
+      {sections.map(({ id, href, label }) => {
+        const isActive = pathname === href || pathname === href.slice(0, -1);
+        return (
+          <Link
+            key={id}
+            href={href}
+            aria-current={isActive ? "page" : undefined}
+            className={`relative -mx-2 inline-flex min-h-[44px] items-center px-2 text-[15px] tracking-normal transition-colors hover:text-foreground ${isActive ? "font-medium text-foreground after:pointer-events-none after:absolute after:inset-x-2 after:bottom-0 after:h-[2px] after:bg-primary" : "font-normal text-muted-foreground"}`}
+          >
+            {label}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

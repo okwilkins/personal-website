@@ -4,14 +4,19 @@ test("background view hides the foreground and restores the current place", asyn
   for (const path of ["/", "/experience/"]) {
     await page.goto(path);
     await page.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
-    const position = await page.evaluate(() => scrollY);
     const toggle = page.getByRole("button", { name: "Hide content", exact: true });
+    await toggle.evaluate((element) => {
+      if (getComputedStyle(element.parentElement!).position !== "fixed") {
+        element.scrollIntoView({ behavior: "instant", block: "center" });
+      }
+    });
     await toggle.focus();
+    const position = await page.evaluate(() => scrollY);
     await toggle.press("Enter");
 
     const restore = page.getByRole("button", { name: "Show content", exact: true });
     await expect(restore).toBeFocused();
-    await expect(restore).toHaveAttribute("aria-expanded", "false");
+    await expect(restore).toHaveAttribute("aria-pressed", "true");
     await expect(page.locator("#site-header")).toBeHidden();
     await expect(page.locator(".site-card")).toBeHidden();
     await expect(page.locator(".viewport-glass")).toBeHidden();
@@ -19,10 +24,18 @@ test("background view hides the foreground and restores the current place", asyn
     await expect(page.locator("#site-foreground")).toHaveAttribute("inert", "");
     await page.keyboard.press("Space");
 
-    await expect(toggle).toHaveAttribute("aria-expanded", "true");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
     await expect(page.locator("#site-header")).toBeVisible();
     await expect(page.locator(".site-card")).toBeVisible();
     expect(await page.evaluate(() => scrollY)).toBe(position);
+
+    await toggle.press("Enter");
+    await expect(restore).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(toggle).toHaveAttribute("aria-pressed", "false");
+    await expect(page.locator("#site-header")).toBeVisible();
+    expect(await page.evaluate(() => scrollY)).toBe(position);
+
     const bounds = await toggle.boundingBox();
     expect(bounds!.width).toBeGreaterThanOrEqual(44);
     expect(bounds!.height).toBeGreaterThanOrEqual(44);
@@ -51,10 +64,10 @@ test("profile, project preview, and navigation work without overflow", async ({
     ).toBeVisible();
   }
   await expect(
-    page.getByRole("button", { name: "Copy email", exact: true }),
+    page.locator("#site-header").getByRole("button", { name: "Copy okwilkins@gmail.com", exact: true }),
   ).toBeVisible();
   await expect(page.getByText("Likezero", { exact: true })).toBeVisible();
-  await expect(page.locator("#experience").getByRole("listitem")).toHaveCount(3);
+  await expect(page.locator("#experience").getByRole("listitem")).toHaveCount(2);
   await expect(page.locator("#projects").getByRole("listitem")).toHaveCount(3);
   for (const entry of await page.locator("#experience li").all()) {
     const title = await entry.getByRole("heading").boundingBox();
@@ -62,7 +75,7 @@ test("profile, project preview, and navigation work without overflow", async ({
     expect(title!.x).toBeGreaterThan(marker!.x + marker!.width + 12);
   }
   await expect(page.getByRole("heading", { name: /Speaking/ })).toHaveCount(0);
-  await expect(page.getByText("London, UK", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("London, UK", { exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Oli Wilkins — home" })).toBeVisible();
   for (const link of await page.getByRole("link").all()) {
     const bounds = await link.boundingBox();
@@ -79,22 +92,23 @@ test("profile, project preview, and navigation work without overflow", async ({
   expect(errors).toEqual([]);
 });
 
-test("section navigation follows scrolling and returns to earlier sections", async ({ page }) => {
+test("primary navigation stays consistent across routes", async ({ page }) => {
   await page.goto("/");
-  const navigation = page.getByRole("navigation", { name: "On this page" });
-  for (const [id, label] of [["experience", "Experience"], ["projects", "Projects"], ["services", "Services"]]) {
-    await page.locator(`#${id}`).evaluate((section) => {
-      scrollTo({ top: scrollY + section.getBoundingClientRect().top - 100, behavior: "instant" });
-    });
-    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "location");
+  const header = page.locator("#site-header");
+  await expect(header.getByRole("link", { name: "Oli Wilkins — home", exact: true })).toHaveAttribute("aria-current", "page");
+  const navigation = header.getByRole("navigation", { name: "Primary" });
+  for (const [href, label] of [["/experience/", "Experience"], ["/projects/", "Projects"], ["/services/", "Services"]] as const) {
+    await navigation.getByRole("link", { name: label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(navigation.getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
     await expect(navigation.locator("[aria-current]")).toHaveCount(1);
-    if (id !== "experience") {
-      await expect.poll(() => page.locator("#site-header").evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0);
-    }
+    await expect(header.getByRole("link", { name: "Oli Wilkins — home", exact: true })).not.toHaveAttribute("aria-current", "page");
+    await page.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
+    await expect.poll(() => header.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBe(0);
   }
-  await navigation.getByRole("link", { name: "Experience", exact: true }).click();
-  await expect(navigation.getByRole("link", { name: "Experience", exact: true })).toHaveAttribute("aria-current", "location");
-  await expect(page).toHaveURL(/#experience$/);
+  await header.getByRole("link", { name: "Oli Wilkins — home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(header.getByRole("link", { name: "Oli Wilkins — home", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("footer stays fully visible with padding at the end of every page", async ({ page }) => {
@@ -177,7 +191,10 @@ test("the bottom fade covers space exposed below a stale viewport edge", async (
         const data = context.getImageData(0, 0, canvas.width, canvas.height).data;
         let peak = 0;
         for (let i = 48 * canvas.width * 4; i < data.length; i += 4) peak = Math.max(peak, data[i], data[i + 1], data[i + 2]);
-        return { fadeStart: data[0], belowEdge: peak };
+        // A 1px #242424 divider sits above the glass; sample a few rows so it cannot mask the fade start.
+        let fadeStart = 0;
+        for (let i = 0; i < 4 * canvas.width * 4; i += 4) fadeStart = Math.max(fadeStart, data[i]);
+        return { fadeStart, belowEdge: peak };
       }, png.toString("base64"));
       expect(pixels.fadeStart).toBeGreaterThan(120);
       // Faint dividers (#242424) sit above the glass; bright content must stay covered.
@@ -210,7 +227,7 @@ test("the space below the footer stays clear when a transition finishes", async 
     await page.evaluate(() => document.fonts.ready);
     // Make any extra dark backing beneath the footer easy to spot.
     await page.addStyleTag({ content: "body { background: #999; } canvas[data-character-grid] { opacity: 0 !important; }" });
-    await page.locator(`a[href="/${path}/"]`).click();
+    await page.locator(`main a[href="/${path}/"]`).click();
     await page.waitForFunction(() => document.getAnimations().some((animation) =>
       (animation as CSSAnimation).animationName === "page-in" && animation.playState === "paused",
     ));
@@ -227,13 +244,14 @@ test("the space below the footer stays clear when a transition finishes", async 
   }
 });
 
-test("Back home stays pinned above the content fade on detail pages", async ({ page }) => {
-  for (const path of ["/experience/", "/projects/", "/services/"]) {
+test("persistent header stays pinned above the content fade on detail pages", async ({ page }) => {
+  for (const [path, label] of [["/experience/", "Experience"], ["/projects/", "Projects"], ["/services/", "Services"]] as const) {
     await page.goto(path);
     await page.evaluate(() => scrollTo({ top: 500, behavior: "instant" }));
     const header = page.locator("#site-header");
     await expect.poll(() => header.evaluate((element) => element.getBoundingClientRect().top)).toBe(0);
-    await expect(header.getByRole("link", { name: "Back home" })).toBeInViewport({ ratio: 1 });
+    await expect(header.getByRole("link", { name: "Oli Wilkins — home" })).toBeInViewport({ ratio: 1 });
+    await expect(header.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: label, exact: true })).toHaveAttribute("aria-current", "page");
     const height = await header.evaluate((element) => element.getBoundingClientRect().height);
     await expect.poll(() => page.locator(".viewport-glass").evaluate((element) =>
       parseFloat(getComputedStyle(element, "::before").top),
@@ -279,12 +297,12 @@ test("content stays covered above the sticky menu when browser controls offset i
 test("email copies to the clipboard and confirms quietly", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/");
-  const copy = page.getByRole("button", { name: "Copy email", exact: true });
+  const copy = page.locator("#site-header").getByRole("button", { name: "Copy okwilkins@gmail.com", exact: true });
   const feedback = copy.locator("..").getByRole("status");
 
   await copy.click();
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toBe("okwilkins@gmail.com");
-  await expect(feedback).toHaveText("Copied");
+  await expect(feedback).toHaveText("Copied okwilkins@gmail.com");
   await expect(feedback).toBeEmpty();
 
   // A denied clipboard request must not claim success; keyboard activation still works.
@@ -293,7 +311,22 @@ test("email copies to the clipboard and confirms quietly", async ({ page, contex
   });
   await copy.focus();
   await copy.press("Enter");
-  await expect(feedback).toHaveText("Couldn't copy");
+  await expect(feedback).toContainText("Couldn't copy");
+  await expect(feedback).toContainText("okwilkins@gmail.com");
+  const dismiss = copy.locator("..").getByRole("button", { name: "Dismiss" });
+  const mailto = copy.locator("..").getByRole("link", { name: "okwilkins@gmail.com" });
+  const dismissBounds = await dismiss.boundingBox();
+  const mailtoBounds = await mailto.boundingBox();
+  expect(dismissBounds!.width).toBeGreaterThanOrEqual(44);
+  expect(dismissBounds!.height).toBeGreaterThanOrEqual(44);
+  expect(dismissBounds!.y + dismissBounds!.height).toBeLessThanOrEqual(mailtoBounds!.y);
+  await expect(mailto).toHaveAttribute("href", "mailto:okwilkins@gmail.com");
+  await page.keyboard.press("Tab");
+  await expect(mailto).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(dismiss).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(feedback).toBeEmpty();
 });
 
 test("full experience page contains the CV and returns home", async ({
@@ -304,12 +337,12 @@ test("full experience page contains the CV and returns home", async ({
   await page.goto("/");
   await page.getByRole("link", { name: "Full experience", exact: true }).click();
   await expect(page).toHaveURL(/\/experience\/$/);
-  await expect(page).toHaveTitle("Oli Wilkins");
+  await expect(page).toHaveTitle("Experience — Oli Wilkins");
   await expect(
     page.getByRole("heading", { name: "Experience", exact: true }),
   ).toBeVisible();
   await expect(page.getByRole("heading", { level: 2 })).toHaveText([
-    "Professional Experience", "Education", "Talks",
+    "Skills", "Professional Experience", "Education", "Talks",
   ]);
   await expect(page.getByRole("list", { name: "Skills" }).getByRole("listitem")).toHaveText([
     "Python", "Dynamo/vLLM", "LLM Inference", "Kubernetes", "Platform Engineering", "AWS", "Nix", "Linux",
@@ -336,8 +369,8 @@ test("full experience page contains the CV and returns home", async ({
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
   ).toBe(true);
-  await page.getByRole("link", { name: "Back home" }).click();
-  await expect(page).toHaveURL(/\/#experience$/);
+  await page.getByRole("link", { name: "Oli Wilkins — home" }).click();
+  await expect(page).toHaveURL(/\/$/);
   await expect(page.locator("#experience-heading")).toBeVisible();
   expect(errors).toEqual([]);
 });
@@ -354,7 +387,7 @@ test("experience link opens the full page and browser Back restores the preview"
   await expect(page.locator("#projects")).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(/\/$/);
-  await expect(page.locator("#experience").getByRole("listitem")).toHaveCount(3);
+  await expect(page.locator("#experience").getByRole("listitem")).toHaveCount(2);
 
   // The same link works with reduced motion and without View Transition support.
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -426,8 +459,8 @@ test("card slides respect link and browser history directions", async ({ page })
     await expectSlide(true, () => page.goBack());
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(before);
     await expectSlide(false, () => page.goForward());
-    await expectSlide(true, () => page.getByRole("link", { name: "Back home", exact: true }).click());
-    await expect(page).toHaveURL(new RegExp(`/#${path}$`));
+    await expectSlide(true, () => page.getByRole("link", { name: "Oli Wilkins — home", exact: true }).click());
+    await expect(page).toHaveURL(/\/$/);
   }
 
   const count = slides.length;
@@ -461,6 +494,7 @@ test("navigation keeps the background fixed and sends a sideways scroll impulse"
   await expect(page.locator("[data-site-content]")).toHaveCSS("view-transition-name", "site-content");
   await expect.poll(() => canvas.evaluate((element) => (element as HTMLCanvasElement).width)).toBeGreaterThan(0);
   const background = async () => {
+    await page.waitForFunction(() => !document.documentElement.hasAttribute("data-page-transition"));
     await page.evaluate(() => document.activeViewTransition?.finished);
     const hidden = await page.addStyleTag({ content: "[data-site-content], nextjs-portal { opacity: 0 !important; }" });
     const pixels = await canvas.screenshot();
@@ -477,8 +511,9 @@ test("navigation keeps the background fixed and sends a sideways scroll impulse"
   await page.goForward();
   await expect(page).toHaveURL(/\/projects\/$/);
   expect((await background()).equals(home)).toBe(true);
-  await page.getByRole("link", { name: "Back home", exact: true }).click();
-  await expect(page).toHaveURL(/\/#projects$/);
+  await page.getByRole("link", { name: "Oli Wilkins — home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: "Oli Wilkins", exact: true })).toBeVisible();
   expect((await background()).equals(home)).toBe(true);
   const width = await page.evaluate(() => innerWidth);
   expect(impulses).toEqual([-width, width, -width, width]);
@@ -507,7 +542,7 @@ test("sliding pages stay inside the card with a solid seam", async ({ page }, te
   });
   await page.goto("/");
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('a[href="/projects/"]').scrollIntoViewIfNeeded();
+  await page.locator('main a[href="/projects/"]').scrollIntoViewIfNeeded();
   const card = (await page.locator(".site-card").boundingBox())!;
   const width = await page.evaluate(() => document.documentElement.clientWidth);
   // Leave a CSS pixel for antialiasing at fractional device-pixel boundaries.
@@ -517,7 +552,7 @@ test("sliding pages stay inside the card with a solid seam", async ({ page }, te
   ];
   const background = await Promise.all(sides.map((clip) => page.screenshot({ clip })));
   for (const navigate of [
-    () => page.locator('a[href="/projects/"]').evaluate((link) => (link as HTMLAnchorElement).click()),
+    () => page.locator('main a[href="/projects/"]').evaluate((link) => (link as HTMLAnchorElement).click()),
     () => page.goBack(),
   ]) {
     await navigate();
@@ -608,7 +643,7 @@ test("card edges stay sharp throughout page transitions", async ({ page }) => {
       z-index: 50; background: white; pointer-events: none;
     }
   ` });
-  await page.locator('a[href="/projects/"]').scrollIntoViewIfNeeded();
+  await page.locator('main a[href="/projects/"]').scrollIntoViewIfNeeded();
   const edges = await page.locator(".site-card").evaluate((card) => {
     const width = 16;
     const bounds = card.getBoundingClientRect();
@@ -645,7 +680,7 @@ test("card edges stay sharp throughout page transitions", async ({ page }) => {
   };
   await expectHardEdges();
   for (const navigate of [
-    () => page.locator('a[href="/projects/"]').evaluate((link) => (link as HTMLAnchorElement).click()),
+    () => page.locator('main a[href="/projects/"]').evaluate((link) => (link as HTMLAnchorElement).click()),
     () => page.goBack(),
   ]) {
     await navigate();
@@ -681,36 +716,36 @@ test("projects preview opens the pinned directory and returns to its section", a
   await link.focus();
   await link.press("Enter");
   await expect(page).toHaveURL(/\/projects\/$/);
-  await expect(page).toHaveTitle("Oli Wilkins");
+  await expect(page).toHaveTitle("Projects — Oli Wilkins");
   await expect(page.getByRole("heading", { name: "Projects", exact: true })).toBeVisible();
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://okwilkins.dev/projects/");
   const directory = page.getByRole("region", { name: "GitHub projects" });
   expect(await directory.getByRole("listitem").count()).toBeGreaterThanOrEqual(3);
-  await expect(directory.getByRole("heading", { level: 3 }).first()).toHaveText("h8s");
-  await expect(directory.getByRole("heading", { level: 3 }).nth(1)).toHaveText(".dotfiles");
-  await expect(directory.getByRole("heading", { level: 3 }).nth(2)).toHaveText("inferlace");
-  await page.getByRole("link", { name: "Back home", exact: true }).click();
-  await expect(page).toHaveURL(/\/#projects$/);
+  await expect(directory.getByRole("heading", { level: 2 }).first()).toHaveText("h8s");
+  await expect(directory.getByRole("heading", { level: 2 }).nth(1)).toHaveText(".dotfiles");
+  await expect(directory.getByRole("heading", { level: 2 }).nth(2)).toHaveText("inferlace");
+  await page.getByRole("link", { name: "Oli Wilkins — home", exact: true }).click();
+  await expect(page).toHaveURL(/\/$/);
   await expect(preview.getByRole("listitem")).toHaveCount(3);
 });
 
 test("services preview opens the full public directory and returns home", async ({ page }) => {
   await page.goto("/");
   const preview = page.locator("#services");
-  await expect(preview.getByRole("listitem")).toHaveCount(3);
+  await expect(preview.getByRole("listitem")).toHaveCount(2);
   await preview.getByRole("link", { name: "All services", exact: true }).click();
   await expect(page).toHaveURL(/\/services\/$/);
-  await expect(page).toHaveTitle("Oli Wilkins");
+  await expect(page).toHaveTitle("Services — Oli Wilkins");
   await expect(page.getByRole("heading", { name: "Services", exact: true })).toBeVisible();
-  const directory = page.getByRole("region", { name: "Public services" });
+  const directory = page.getByRole("region", { name: "Homelab services" });
   expect(await directory.getByRole("link").count()).toBeGreaterThan(2);
   for (const link of await directory.getByRole("link").all()) {
     await expect(link).toHaveAttribute("href", /^https:\/\/[^/]+\.okwilkins\.dev\/$/);
   }
   await expect(directory.locator('a[href*="prometheus."], a[href*="argocd."], a[href*="hubble."], a[href*="workflows."]')).toHaveCount(0);
-  await page.getByRole("link", { name: "Back home" }).click();
-  await expect(page).toHaveURL(/\/#services$/);
-  await expect(preview.getByRole("listitem")).toHaveCount(3);
+  await page.getByRole("link", { name: "Oli Wilkins — home" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(preview.getByRole("listitem")).toHaveCount(2);
 });
 
 test("home renders the character field and keyboard navigation works", async ({
