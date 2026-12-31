@@ -16,7 +16,7 @@
     },
     "dependencies": {
         "@fontsource-variable/geist": "5.3.1",
-        "@fontsource-variable/geist-mono": "5.3.1",
+        "@fontsource-variable/geist-mono": "6.0.2",
         "@prometheus-io/client": "0.16.1",
         "@radix-ui/react-slot": "1.5.3",
         "class-variance-authority": "0.7.1",
